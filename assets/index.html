@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f5f6f2">
+  <meta name="description" content="Локальная рабочая доска для ручной проверки списков компаний.">
+  <title>Lead Review Studio — проверка компаний</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script defer src="/assets/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">К рабочему пространству</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand">
+        <svg class="brand-mark" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <rect x="1" y="1" width="34" height="34" rx="8" fill="currentColor"/>
+          <path d="M10 12h16M10 18h10M10 24h7m3 .5 2.5 2.5 5.5-6" fill="none" stroke="#dcf8e6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Lead Review <span class="brand-suffix">Studio</span></span>
+      </div>
+      <span class="privacy-chip"><span aria-hidden="true"></span>Локальный режим</span>
+    </div>
+  </header>
+
+  <main class="shell" id="workspace" tabindex="-1">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Рабочее пространство</p>
+        <h1 id="page-title">Проверка компаний</h1>
+        <p class="intro-copy">Загрузите список, отберите подходящие компании и выгрузите результат с вашими заметками.</p>
+      </div>
+      <nav aria-label="Разделы рабочего пространства">
+        <ol class="steps">
+          <li><a href="#import-panel" data-open-panel="import-panel"><span aria-hidden="true">01</span> Импорт</a></li>
+          <li><a href="#list-title"><span aria-hidden="true">02</span> Список</a></li>
+          <li><a href="#screen-panel" data-open-panel="screen-panel"><span aria-hidden="true">03</span> Отбор</a></li>
+          <li><a href="#history-panel" data-open-panel="history-panel"><span aria-hidden="true">04</span> История</a></li>
+          <li><a href="#backup-panel" data-open-panel="backup-panel"><span aria-hidden="true">05</span> Копия JSON</a></li>
+        </ol>
+      </nav>
+    </section>
+
+    <div class="connection-line">
+      <p class="live" id="status-bar" role="status" aria-live="polite" aria-atomic="true">Открываем рабочее пространство…</p>
+      <button class="button button-quiet" id="reload-state" type="button" hidden>Обновить список</button>
+    </div>
+    <noscript><p class="noscript-note">Для импорта и редактирования нужен JavaScript. Включите его и перезагрузите страницу.</p></noscript>
+
+    <details class="panel import-panel" id="import-panel" open>
+      <summary aria-label="Импорт CSV">
+        <span class="summary-label">
+          <span class="section-number" aria-hidden="true">01</span>
+          <span class="summary-text">
+            <span class="summary-heading">Импорт CSV</span>
+            <span class="summary-description">Вставьте таблицу или откройте файл</span>
+          </span>
+        </span>
+        <svg class="summary-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </summary>
+      <div class="import-grid">
+        <form class="import-form" id="import-form" method="dialog">
+          <label for="import-csv">Содержимое CSV</label>
+          <textarea id="import-csv" rows="4" spellcheck="false" aria-describedby="csv-format" placeholder="company,city,website"></textarea>
+          <p class="helper" id="csv-format">Обязательны <code>company</code> (название) и <code>city</code> (город). <code>website</code> можно пропустить. До 5 000 строк в UTF‑8.</p>
+          <div class="file-control">
+            <input class="visually-hidden" id="import-file" type="file" accept=".csv,text/csv">
+            <label class="button button-secondary" for="import-file">Выбрать файл CSV</label>
+          </div>
+          <div class="actions import-actions">
+            <button class="button button-secondary" id="preview-submit" type="button" disabled>Проверить CSV</button>
+            <button class="button button-primary" id="import-submit" type="submit" disabled>Импортировать</button>
+            <button class="button button-quiet" id="import-sample" type="button">Вставить пример</button>
+          </div>
+          <p class="live import-feedback" id="import-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+        </form>
+        <aside class="preview-card" aria-labelledby="preview-title">
+          <p class="eyebrow">Перед сохранением</p>
+          <h3 id="preview-title">Проверьте, что загружается</h3>
+          <div id="import-preview" aria-label="Предпросмотр CSV" hidden></div>
+          <p class="preview-initial">Нажмите «Проверить CSV», чтобы увидеть число новых компаний и дублей. Такая проверка не изменит список.</p>
+          <p class="preview-footnote">Дубли не заменят компании и заметки, которые уже есть в списке.</p>
+          <a class="button button-quiet jump-link" href="#list-title">К списку компаний</a>
+        </aside>
+      </div>
+    </details>
+
+    <div class="work-grid">
+      <section class="panel queue-panel" aria-labelledby="list-title">
+        <div class="panel-head">
+          <div class="summary-label">
+            <span class="section-number" aria-hidden="true">02</span>
+            <div>
+              <h2 id="list-title" tabindex="-1">Список компаний</h2>
+              <p>Найдено: <span id="count-label" aria-live="polite" aria-atomic="true">—</span></p>
+            </div>
+          </div>
+          <div class="export-control">
+            <a class="button button-secondary export-button" id="export-csv" href="/api/export" aria-disabled="true" aria-describedby="export-scope" download>
+              <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M10 2.75v9m-3.5-3.5 3.5 3.5 3.5-3.5M4 13v3.25h12V13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Выгрузить CSV
+            </a>
+            <p id="export-scope">Все записи, без фильтров</p>
+          </div>
+        </div>
+        <div class="filters" aria-label="Фильтры компаний">
+          <div class="search-control">
+            <label for="filter-search">Поиск</label>
+            <input id="filter-search" type="search" placeholder="По словам" aria-describedby="search-scope">
+            <span class="visually-hidden" id="search-scope">По названию, городу, сайту и заметке</span>
+          </div>
+          <div class="status-control">
+            <label for="filter-status">Статус</label>
+            <select id="filter-status">
+              <option value="">Все</option>
+              <option value="new">Новые</option>
+              <option value="review">На проверке</option>
+              <option value="ready">Готовы</option>
+              <option value="skipped">Пропущены</option>
+            </select>
+          </div>
+          <button class="button button-quiet" id="filter-clear" type="button">Сбросить</button>
+        </div>
+        <div class="batch-shell">
+          <div class="batch-heading">
+            <p class="batch-scope">Выбирайте компании на текущей странице</p>
+            <p id="batch-count" role="status" aria-live="polite" aria-atomic="true">Выбрано: 0</p>
+          </div>
+          <div class="batch-tools" id="batch-tools" hidden>
+            <div class="batch-field">
+              <label for="batch-status">Новый статус</label>
+              <select id="batch-status">
+                <option value="">Выберите статус</option>
+                <option value="new">Новая</option>
+                <option value="review">На проверке</option>
+                <option value="ready">Готова</option>
+                <option value="skipped">Пропущена</option>
+              </select>
+            </div>
+            <div class="actions">
+              <button class="button button-secondary" id="batch-preview" type="button" aria-haspopup="dialog" disabled>Проверить изменения</button>
+              <button class="button button-quiet" id="batch-clear" type="button">Снять выбор</button>
+            </div>
+            <div class="batch-export">
+              <button class="button button-secondary" id="export-selected-csv" type="button" aria-describedby="selected-export-scope" disabled>
+                <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M10 2.75v9m-3.5-3.5 3.5 3.5 3.5-3.5M4 13v3.25h12V13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Выгрузить выбранное в CSV
+              </button>
+              <p id="selected-export-scope">Только отмеченные компании на этой странице.</p>
+            </div>
+          </div>
+          <p class="live" id="selected-export-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+          <p class="live" id="batch-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+        </div>
+        <div id="table-region" class="table-region">
+          <table aria-label="Компании">
+            <colgroup>
+              <col class="col-select">
+              <col class="col-company">
+              <col class="col-city">
+              <col class="col-website">
+              <col class="col-status">
+              <col class="col-action">
+            </colgroup>
+            <thead>
+              <tr>
+                <th class="cell-select" scope="col">
+                  <input id="select-page" type="checkbox" aria-label="Выбрать все компании на этой странице" disabled>
+                </th>
+                <th scope="col">Компания</th>
+                <th scope="col">Город</th>
+                <th scope="col">Сайт</th>
+                <th scope="col">Статус</th>
+                <th scope="col"><span class="visually-hidden">Действие</span></th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="empty-state">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="6" y="5" width="20" height="22" rx="3" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M10.5 11h11m-11 5h11m-11 5h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <p data-empty-title>Список пока пуст</p>
+          <small data-empty-detail>Загрузите CSV или попробуйте на примере.</small>
+        </div>
+        <nav class="pagination" id="table-pagination" aria-label="Страницы списка" hidden>
+          <button class="button button-secondary" id="table-prev" type="button">Назад</button>
+          <span id="page-label" aria-live="polite" aria-atomic="true"></span>
+          <button class="button button-secondary" id="table-next" type="button">Далее</button>
+        </nav>
+      </section>
+
+      <section class="panel editor-panel" id="current-editor" aria-labelledby="editor-title">
+        <div class="panel-head editor-head">
+          <div>
+            <p class="eyebrow">Проверка</p>
+            <h2 id="editor-title" tabindex="-1">Карточка лида</h2>
+            <p class="selection" id="selection-count">Не выбрано</p>
+          </div>
+          <button class="button button-quiet editor-close" id="editor-close" type="button" hidden>Закрыть</button>
+        </div>
+        <div class="editor-inner">
+          <p class="editor-placeholder" id="editor-placeholder">Откройте компанию в списке, чтобы изменить её статус или добавить заметку.</p>
+          <dl class="editor-meta" id="editor-meta" hidden>
+            <div><dt>Компания</dt><dd id="editor-company"></dd></div>
+            <div><dt>Город</dt><dd id="editor-city"></dd></div>
+            <div><dt>Сайт</dt><dd id="editor-website"></dd></div>
+          </dl>
+          <button class="button button-quiet identity-open" id="identity-open" type="button" aria-haspopup="dialog" hidden>Изменить данные компании</button>
+          <p class="live" id="identity-outcome" role="status" aria-live="polite" aria-atomic="true"></p>
+          <form id="editor-form" method="dialog" hidden>
+            <div class="field">
+              <label for="editor-status">Статус</label>
+              <select id="editor-status">
+                <option value="new">Новая</option>
+                <option value="review">На проверке</option>
+                <option value="ready">Готова</option>
+                <option value="skipped">Пропущена</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="editor-note">Заметка</label>
+              <textarea id="editor-note" rows="5" maxlength="2000" aria-describedby="note-limit note-count" placeholder="Например: что уточнить перед следующим шагом"></textarea>
+              <div class="note-details">
+                <p class="helper" id="note-limit">До 1 000 символов. Не добавляйте личные данные. <span class="key-hint">Быстрое сохранение: Ctrl / ⌘ + Enter.</span></p>
+                <span id="note-count" class="note-count">0 / 1000</span>
+              </div>
+            </div>
+            <div class="actions editor-actions">
+              <button class="button button-primary" id="editor-save" type="submit" disabled>Сохранить</button>
+              <button class="button button-quiet" id="editor-discard" type="button" hidden>Отменить правки</button>
+              <button class="button button-secondary" id="editor-review-conflict" type="button" hidden>Сверить изменения</button>
+            </div>
+          </form>
+          <p class="live editor-feedback" id="editor-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+        </div>
+      </section>
+    </div>
+
+    <details class="panel screen-panel" id="screen-panel">
+      <summary id="screen-summary" aria-label="Пробный отбор">
+        <span class="summary-label">
+          <span class="section-number" aria-hidden="true">03</span>
+          <span class="summary-text">
+            <span class="summary-heading">Пробный отбор</span>
+            <span class="summary-description">Проверьте правила, не меняя список</span>
+          </span>
+        </span>
+        <svg class="summary-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </summary>
+      <div class="screen-body">
+        <p class="screen-intro">Отбор проверяет все сохранённые карточки, даже если список отфильтрован. Он не меняет статусы, не учитывает черновики и не открывает сайты.</p>
+        <form id="screen-form" method="dialog" aria-describedby="screen-rule-help">
+          <div class="screen-fields">
+            <div class="screen-field">
+              <label for="screen-city">Город</label>
+              <input id="screen-city" type="text" maxlength="320" placeholder="Например, Казань">
+            </div>
+            <div class="screen-field">
+              <label for="screen-status">Статус</label>
+              <select id="screen-status">
+                <option value="">Любой</option>
+                <option value="new">Новая</option>
+                <option value="review">На проверке</option>
+                <option value="ready">Готова</option>
+                <option value="skipped">Пропущена</option>
+              </select>
+            </div>
+            <div class="screen-field">
+              <label for="screen-website">Сайт в карточке</label>
+              <select id="screen-website">
+                <option value="any">Неважно</option>
+                <option value="present">Поле заполнено</option>
+                <option value="absent">Поле пустое</option>
+              </select>
+            </div>
+            <div class="screen-field">
+              <label for="screen-search">Поисковая фраза</label>
+              <input id="screen-search" type="search" maxlength="240" placeholder="Например, кофейня">
+            </div>
+          </div>
+          <p class="helper" id="screen-rule-help">Город должен совпасть целиком. Фраза ищется в названии, городе или адресе сайта, без учёта регистра. Карточка должна подходить под все заполненные правила.</p>
+          <div class="actions">
+            <button class="button button-primary" id="screen-submit" type="submit" disabled>Показать совпадения</button>
+            <button class="button button-quiet" id="screen-clear" type="button">Сбросить правила</button>
+            <button class="button button-secondary" id="screen-cancel" type="button" hidden>Отменить расчёт</button>
+          </div>
+        </form>
+        <details class="profiles-panel" id="profiles-panel">
+          <summary aria-label="Наборы правил">
+            <span class="profiles-summary-text">
+              <strong>Наборы правил</strong>
+              <span>До 15 наборов для повторного отбора</span>
+            </span>
+            <svg class="summary-chevron" width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </summary>
+          <div class="profiles-body">
+            <div class="profiles-grid">
+              <div class="profile-box">
+                <label for="profiles-select">Сохранённый набор</label>
+                <select id="profiles-select" disabled>
+                  <option value="">Выберите набор</option>
+                </select>
+                <p class="helper" id="profiles-empty">Сохранённых наборов пока нет.</p>
+                <p class="helper">Загрузка только подставит критерии в форму. Сам отбор не запустится.</p>
+                <div class="actions">
+                  <button class="button button-secondary" id="profiles-load" type="button" disabled>Загрузить правила</button>
+                  <button class="button button-quiet" id="profiles-delete" type="button" aria-haspopup="dialog" disabled>Удалить набор</button>
+                </div>
+              </div>
+              <form class="profile-box" id="profiles-form" method="dialog">
+                <label for="profiles-name">Название набора</label>
+                <input id="profiles-name" type="text" maxlength="96" placeholder="Например, кафе без сайта" aria-describedby="profiles-name-help">
+                <p class="helper" id="profiles-name-help">До 48 символов. Для переименования выберите набор, введите новое название и нажмите «Переименовать».</p>
+                <div class="actions">
+                  <button class="button button-primary" id="profiles-create" type="submit" disabled>Сохранить текущие правила</button>
+                  <button class="button button-secondary" id="profiles-rename" type="button" disabled>Переименовать</button>
+                </div>
+              </form>
+            </div>
+            <button class="button button-quiet jump-link" id="profiles-refresh" type="button">Обновить наборы</button>
+            <p class="live" id="profiles-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+          </div>
+        </details>
+        <p class="live" id="screen-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+        <section class="screen-result" id="screen-result" aria-labelledby="screen-count" hidden>
+          <h3 id="screen-count" tabindex="-1">Результаты отбора</h3>
+          <p id="screen-query"></p>
+          <ul id="screen-reasons"></ul>
+          <p id="screen-empty">Совпадений нет.</p>
+          <ol class="screen-list" id="screen-list" aria-label="Примеры подходящих компаний" role="list"></ol>
+        </section>
+        <a class="button button-quiet jump-link" href="#history-panel" data-open-panel="history-panel">К истории изменений</a>
+      </div>
+    </details>
+
+    <details class="panel history-panel" id="history-panel">
+      <summary id="history-summary" aria-label="История изменений">
+        <span class="summary-label">
+          <span class="section-number" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="6.75" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M10 6v4l2.5 1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="summary-text">
+            <span class="summary-heading">История изменений</span>
+            <span class="summary-description">Последние 50 правок</span>
+          </span>
+        </span>
+        <svg class="summary-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </summary>
+      <div class="history-body">
+        <div class="history-toolbar">
+          <p>Порядок правок, от новых к старым. Текст заметок не показывается.</p>
+          <div class="history-controls">
+            <div>
+              <label for="history-filter">Тип правки</label>
+              <select id="history-filter">
+                <option value="">Все изменения</option>
+                <option value="review">Правки карточек</option>
+                <option value="batch_status">Групповые статусы</option>
+                <option value="correction">Данные компаний</option>
+              </select>
+            </div>
+            <button class="button button-secondary" id="history-refresh" type="button">Обновить историю</button>
+          </div>
+        </div>
+        <p class="live" id="history-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+        <p id="history-empty">Правок пока нет.</p>
+        <ol class="history-list" id="history-list" aria-label="Список правок" role="list"></ol>
+        <a class="button button-quiet jump-link" href="#screen-panel" data-open-panel="screen-panel">К пробному отбору</a>
+      </div>
+    </details>
+    <details class="panel backup-panel" id="backup-panel">
+      <summary id="backup-summary" aria-label="Резервная копия JSON">
+        <span class="summary-label">
+          <span class="section-number" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none">
+              <path d="M5 6V3.5h8l2 2V14h-3M5 3.5l-.01 2.5M3 8h7l2 2v6.5H3z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="summary-text">
+            <span class="summary-heading">Резервная копия JSON</span>
+            <span class="summary-description">Сохраните снимок базы или проверьте готовую копию</span>
+          </span>
+        </span>
+        <svg class="summary-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </summary>
+      <div class="backup-body">
+        <div class="backup-grid">
+          <section class="backup-card" aria-labelledby="backup-download-title">
+            <h3 id="backup-download-title">Снимок рабочей базы</h3>
+            <p id="backup-download-help">JSON включает сохранённые карточки, заметки, историю и наборы правил. Черновики в него не входят. Выгрузка CSV нужна для таблиц и не заменяет резервную копию.</p>
+            <a class="button button-secondary" id="backup-download" href="/api/backup" aria-describedby="backup-download-help backup-private" download>Скачать копию JSON</a>
+            <p id="backup-private">Файл не зашифрован и может содержать заметки. Храните его в приватном месте.</p>
+            <p class="live" id="backup-download-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+          </section>
+          <section class="backup-card" aria-labelledby="backup-check-title">
+            <h3 id="backup-check-title">Проверить копию без восстановления</h3>
+            <p id="backup-inspect-help">Выберите JSON-файл до 32 МиБ. Будут показаны только сведения о копии. Текущая база не изменится.</p>
+            <form id="backup-form" method="dialog">
+              <div class="file-control backup-file-control">
+                <input class="visually-hidden" id="backup-file" type="file" accept=".json,application/json" aria-describedby="backup-inspect-help">
+                <label class="button button-secondary" for="backup-file">Выбрать файл JSON</label>
+                <span id="backup-filename" role="status" aria-live="polite">Файл не выбран</span>
+              </div>
+              <div class="actions">
+                <button class="button button-primary" id="backup-inspect" type="submit" disabled>Проверить копию</button>
+                <button class="button button-quiet" id="backup-clear" type="button">Очистить выбор</button>
+                <button class="button button-secondary" id="backup-cancel" type="button" hidden>Отменить проверку</button>
+              </div>
+            </form>
+            <p class="live" id="backup-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+          </section>
+        </div>
+        <section class="backup-result" id="backup-result" aria-labelledby="backup-result-title" hidden>
+          <h3 id="backup-result-title" tabindex="-1">Сведения о копии</h3>
+          <dl class="backup-metrics">
+            <div><dt>Компаний</dt><dd id="backup-count">—</dd></div>
+            <div><dt>Ревизия</dt><dd id="backup-revision">—</dd></div>
+            <div><dt>Записей в истории</dt><dd id="backup-history">—</dd></div>
+            <div><dt>Наборов правил</dt><dd id="backup-profiles">—</dd></div>
+            <div><dt>Версия формата</dt><dd id="backup-version">—</dd></div>
+          </dl>
+          <ul id="backup-status-counts" aria-label="Компании по статусам"></ul>
+          <div id="backup-comparison" class="backup-comparison">
+            <p id="backup-identity"></p>
+            <p id="backup-snapshot"></p>
+          </div>
+        </section>
+        <p class="backup-instruction">Чтобы работать с копией отдельно, запустите сервер на другом порту и укажите отдельный файл через <code>--data</code>. Проверка выше ничего не восстанавливает.</p>
+        <a class="button button-quiet jump-link" id="backup-help-link" href="/README.md" target="_blank" rel="noopener">Инструкция по проверке и запуску копии (новая вкладка)</a>
+        <a class="button button-quiet jump-link" href="#history-panel" data-open-panel="history-panel">К истории изменений</a>
+      </div>
+    </details>
+  </main>
+
+  <dialog id="batch-dialog" class="batch-dialog" aria-labelledby="batch-dialog-title" aria-describedby="batch-summary">
+    <form id="batch-confirm-form" method="dialog">
+      <p class="eyebrow">Групповое действие</p>
+      <h2 id="batch-dialog-title">Подтвердите новый статус</h2>
+      <p id="batch-summary">Проверьте выбранные компании и статус перед сохранением.</p>
+      <p class="helper">Изменятся только статусы. Заметки останутся прежними.</p>
+      <p class="live dialog-feedback" id="batch-dialog-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div class="actions dialog-actions">
+        <button class="button button-secondary" id="batch-cancel" type="button" autofocus>Отмена</button>
+        <button class="button button-primary" id="batch-apply" type="submit" disabled>Применить статус</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="profiles-delete-dialog" class="batch-dialog" aria-labelledby="profiles-delete-title" aria-describedby="profiles-delete-detail">
+    <form id="profiles-delete-form" method="dialog">
+      <p class="eyebrow">Наборы правил</p>
+      <h2 id="profiles-delete-title">Удалить сохранённый набор?</h2>
+      <p id="profiles-delete-detail">Набор <strong id="profiles-delete-name"></strong> исчезнет из списка. Карточки компаний и поля текущего отбора не изменятся.</p>
+      <p class="live dialog-feedback" id="profiles-dialog-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div class="actions dialog-actions">
+        <button class="button button-secondary" id="profiles-cancel" type="button" autofocus>Отмена</button>
+        <button class="button button-danger" id="profiles-confirm" type="submit" disabled>Удалить набор</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="identity-dialog" class="batch-dialog identity-dialog" aria-labelledby="identity-title" aria-describedby="identity-purpose">
+    <form id="identity-form" method="dialog" autocomplete="off">
+      <p class="eyebrow">Карточка компании</p>
+      <h2 id="identity-title">Изменить данные компании</h2>
+      <p class="helper" id="identity-purpose">Сохраняются только название, город и сайт. Статус и заметка не изменятся.</p>
+      <div class="field">
+        <label for="identity-company">Название компании</label>
+        <input id="identity-company" type="text" maxlength="400" required autofocus>
+      </div>
+      <div class="field">
+        <label for="identity-city">Город</label>
+        <input id="identity-city" type="text" maxlength="320" required>
+      </div>
+      <div class="field">
+        <label for="identity-website">Сайт (необязательно)</label>
+        <input id="identity-website" type="text" maxlength="2048" aria-describedby="identity-website-help">
+        <p class="helper" id="identity-website-help">Адрес хранится как текст. Сервис не открывает его и не проверяет доступность.</p>
+      </div>
+      <div id="identity-conflict" class="identity-conflict" role="group" aria-label="Текущие сведения в базе" hidden></div>
+      <p class="live dialog-feedback" id="identity-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div class="actions dialog-actions">
+        <button class="button button-secondary" id="identity-review" type="button" hidden>Сверить изменения</button>
+        <button class="button button-quiet" id="identity-cancel" type="button">Отмена</button>
+        <button class="button button-primary" id="identity-save" type="submit" disabled>Сохранить данные</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="shell footer">
+    <p>Lead Review Studio · Проверяете вы, данные остаются локально.</p>
+    <p>Сервис не открывает сайты и не связывается с компаниями.</p>
+  </footer>
+</body>
+</html>

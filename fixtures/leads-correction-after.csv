@@ -1,0 +1,4 @@
+company,city,website,status,note
+Студия Нить,Тверь,https://needle.example.org/first,new,Устаревший текст из исправленной выгрузки.
+Студия Нить,Тверь,https://needle.example.org/annex,new,Не перезаписывать эту карточку.
+Склад Ритм,Ржев,,new,Выгрузка не заменяет локальные ручные правки.

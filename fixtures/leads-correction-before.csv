@@ -1,0 +1,4 @@
+company,city,website,status,note
+Студя Нить,Тверрь,https://needle.example.org/firstt,review,Проверить отдельную программу для основной площадки.
+Студия Нить,Тверь,https://needle.example.org/annex,skipped,Дополнительная площадка — отдельная карточка.
+Склад Ритм,Ржев,,new,Контроль: не меняется вместе со студией.

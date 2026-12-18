@@ -1,0 +1,13 @@
+[
+  {
+    "name": "Москва · утренний разбор",
+    "rename": "Москва · проверить поле сайта",
+    "rules": {"city": "Москва", "status": "new", "website": "absent", "query": "кофейня"},
+    "expectedCompanies": ["Кофейня Маяк", "Кофейня Лён"]
+  },
+  {
+    "name": "Петербург · новые кофейни",
+    "rules": {"city": "Санкт-Петербург", "status": "new", "website": "any", "query": "кофейня"},
+    "expectedCompanies": ["Кофейня Небо"]
+  }
+]
